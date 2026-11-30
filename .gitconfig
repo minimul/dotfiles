@@ -13,6 +13,7 @@
   sh = stash
   ci = commit
   br = branch
+  back = switch -
   co = checkout
   pp = log --pretty=oneline
   di = diff
