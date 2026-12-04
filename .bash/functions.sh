@@ -216,7 +216,7 @@ reduce_image() {
 rails_log_since() {
   if [ $# -lt 3 ]; then
     echo "usage: rails_log_since <project_dir> <duration> [log_name] <destination>" >&2
-    echo "  e.g. rails_log_since ~/www/bldup-3000 '1 hour' /tmp/rails_last_hour.log" >&2
+    echo "  e.g. rails_log_since ~/www/bldup-3000 '15 minutes' tmp/3000.log" >&2
     return 1
   fi
   local project_dir=${1%/}
