@@ -31,4 +31,4 @@
 -- Don't store duplicates in history
 \set HISTCONTROL ignoredups
 \echo 🧐 🐘 postgres_dba 6.0 installed. Use ":dba" to see menu
-\set dba '\\i /home/minimul/oss/postgres_dba/start.psql'
+\set dba '\\i ~/oss/postgres_dba/start.psql'

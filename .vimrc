@@ -244,16 +244,6 @@ function! s:IsMacOS()
   return has("gui_mac") || os ==? 'Darwin'
 endfunction
 
-fun! SetTextFile()
-  let in_minimul_dir = match(expand("%"), 'www\/minimul\/data') != -1
-  if in_minimul_dir
-    setlocal textwidth=0
-    return
-  else
-    setlocal textwidth=78
-  end
-endfun
-
 fun! TrimWhitespace()
   let l:save = winsaveview()
   keeppatterns %s/\s\+$//e
@@ -275,7 +265,6 @@ endfunction
 
 """""""""""""""""""""""""""""""""
 
-autocmd BufRead,BufNewFile ~/www/minimul/data/*/* set syntax=html
 " Inspect the variable on the current line (in Ruby)
 autocmd FileType ruby nmap ,i ^"oy$Iputs "<esc>A: #{<esc>"opA"<esc>
 autocmd FileType text call SetTextFile() " For all text files set 'textwidth' to 78 characters.
