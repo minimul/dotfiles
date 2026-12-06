@@ -51,7 +51,12 @@ function lastdl() {
 function dkconsole {
   dkinputrc inputrc /home/rails
   dkinputrc irbrc /home/rails
-  docker compose exec -e RAILS_ENV=${1:-development} rails rails console
+  docker compose exec \
+  -e RAILS_ENV=${1:-development} \
+  -e INPUTRC=/home/rails/.inputrc \
+  -e IRBRC=/home/rails/.irbrc \
+  rails bin/rails console
+
 }
 
 function dkinputrc {
