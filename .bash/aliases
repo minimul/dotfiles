@@ -46,16 +46,14 @@ alias nvimf='nvim $(fzf)'
 alias rst='touch tmp/restart.txt'
 alias pwr='pkill -USR1 puma-dev'
 alias whatismyip='curl ipinfo.io/ip'
-if [[ $(uname) == "Linux" ]]; then
-  if [[ $WAYLAND_DISPLAY =~ (wayland) ]]; then
-    alias pbcopy='wl-copy'
-    alias pbpaste='wl-paste'
-  else
-    alias pbcopy='xclip -selection clipboard'
-    alias pbpaste='xclip -selection clipboard -o'
-  fi
-  alias padrestart='$HOME/oss/libinput-gestures/libinput-gestures-setup restart'
-  alias cqs='copyq show'
+if [[ -n $WAYLAND_DISPLAY ]]; then
+  alias pbcopy='wl-copy'
+  alias pbpaste='wl-paste'
+elif [[ -n $DISPLAY ]]; then
+  alias pbcopy='xclip -selection clipboard'
+  alias pbpaste='xclip -selection clipboard -o'
+else
+  alias pbcopy='kitten clipboard'
 fi
 alias fd='fdfind'
 alias rscp="rsync -ah --progress"
@@ -95,3 +93,4 @@ alias glowp="glow -w 150 -p "
 alias gh-list-branches="gh api --paginate 'repos/{owner}/{repo}/branches' --jq '.[].name'"
 alias fcv="fc -e 'vim -c \"set paste\" -c \"autocmd BufWritePre <buffer> keeppatterns %s/^[ \t]\+//e\"'"
 alias fetch-logs=".claude/skills/log-analysis/scripts/fetch_production_log.sh"
+alias start-ssh-agent='eval "$(ssh-agent -s)"'
