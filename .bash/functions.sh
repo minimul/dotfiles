@@ -174,13 +174,13 @@ local_branches_that_are_prs() {
 }
 
 pi-work() {
-  local model="openai/gpt-6.1-sol"
+  local model="google/gemini-4-neon"
 
   pi-jail -- \
     --api-key "$(cat "$HOME/.pi/agent/work-openrouter")" \
     --provider openrouter \
     --model "$model" \
-    --thinking low \
+    --thinking medium \
     "$@" # "$@" forwards all arguments exactly as supplied
 }
 
@@ -210,7 +210,8 @@ lastdc() {
 
 lsa() {
  local dir="${1:-.}"
- command ls -alth -- "$dir" | head -n 20
+ local limit="${2:-20}"
+ command ls -alth -- "$dir" | head -n $limit
 }
 
 reduce_image() {
@@ -257,5 +258,12 @@ ethernet_ip() {
 
 mlogin() {
   sudo machinectl shell "$1@"
+}
+
+http-mount() {
+  local url="http://localhost:8765/$(basename "$1")"
+  printf '\033]52;c;%s\a' "$(printf '%s' "$url" | base64 | tr -d '\n')"
+  echo "$url"
+  mise exec -- ruby -run -e httpd "$(dirname "$1")" -p 8765
 }
 # WHEN MAKING CHANGES DO NOT FORGET TO SOURCE THIS FILE OR ~/.bash_profile BEFORE RUNNING
