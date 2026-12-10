@@ -43,7 +43,7 @@ tmux select-pane -t 1
 # tmux split-window -v
 # tmux select-pane -t 2
 # tmux resize-pane -U 20
-tmux send-keys 'aia-chat' 'C-m'
+tmux send-keys 'pi-jail' 'C-m'
 tmux select-pane -t 0
 tmux send-keys 'cha -V' 'C-m'
 # ----
