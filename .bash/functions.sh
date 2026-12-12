@@ -48,6 +48,16 @@ function lastdl() {
   ls -alt ~/Downloads | head -n ${1:-10}
 }
 
+pbcopy() {
+  if [[ -n ${WAYLAND_DISPLAY:-} ]] && command -v wl-copy >/dev/null 2>&1; then
+    wl-copy
+  elif [[ -n ${DISPLAY:-} ]] && command -v xclip >/dev/null 2>&1; then
+    xclip -selection clipboard
+  else
+    printf '\033]52;c;%s\a' "$(base64 | tr -d '\r\n')" > /dev/tty
+  fi
+}
+
 function dkconsole {
   dkinputrc inputrc /home/rails
   dkinputrc irbrc /home/rails
@@ -98,53 +108,6 @@ function generatehex {
   ruby -rsecurerandom -e "puts SecureRandom.hex(${1:-12})"
 }
 
-function time-tables {
-  # ig20180122 - displays meeting options in other time zones
-  # ml20220712 - Linux GNU date compatible
-  # set the following variable to the start and end of your working day
-  myday="0 23" # start and end time, with one space
-  # set the local TZ
-  myplace='America/New_York'
-  # set the most common places
-  place[1]='UTC'
-  place[2]='Europe/Athens'
-  place[3]='America/Chicago' # Houston as well
-  place[4]='Europe/Amsterdam'
-  place[5]='America/Denver'
-  place[6]='America/Los_Angeles'
-  place[7]='Australia/Brisbane'
-  # add cities using place[5], etc.
-  # set the date format for search
-  dfmt="%m/%d" # date format for meeting date \
-  # New format so It can be used as argument
-  hfmt="+%B %e, %Y" # date format for the header
-  # no need to change onwards
-  format1="%-13s " # Increase if your cities are large
-  format2="%02d "
-  mdate=$1
-  if [[ "$1" == "" ]]; then mdate=`date +"$dfmt"`; fi
-  # date -j -f "$dfmt" "$hfmt" "$mdate"
-  date -d $mdate "$hfmt" # GNU linux compliant
-  here=`TZ=$myplace date -d $mdate +%z` # Same Here
-  here=$((`printf "%g" $here` / 100))
-  printf "$format1" "Eastern USA"
-  printf "$format2" `seq $myday`
-  printf "\n"
-  for i in `seq 1 "${#place[*]}"`
-  do
-    there=`TZ=${place[$i]} date -d "$mdate" +%z` # same here
-    there=$((`printf "%g" $there` / 100))
-    city[$i]=${place[$i]/*\//}
-    tdiff[$i]=$(($there - $here))
-    printf "$format1" ${city[$i]}
-    for j in `seq $myday`
-    do
-        printf "$format2" $(($j+${tdiff[$i]}))
-    done
-    printf "(%+d)\n" ${tdiff[$i]}
-  done
-}
-
 function stop-watch {
   start=$(date +%s)
   while true; do
@@ -162,7 +125,7 @@ touchpv() {
 }
 
 decrypt() {
-   gpg -d -o "${1%.*}" "$1" && echo "Decrypted to: ${1%.*}"
+  gpg -d -o "${1%.*}" "$1" && echo "Decrypted to: ${1%.*}"
 }
 
 local_branches_that_are_prs() {
@@ -181,6 +144,7 @@ pi-work() {
     --provider openrouter \
     --model "$model" \
     --thinking medium \
+    --session-dir "$HOME/.pi/agent/sessions-work" \
     "$@" # "$@" forwards all arguments exactly as supplied
 }
 
@@ -217,26 +181,6 @@ lsa() {
 reduce_image() {
   local filename=$1
   convert $filename -auto-orient -resize "${2:-50}"% -strip "${filename%.*}-sm.${filename##*.}"
-}
-
-rails_log_since() {
-  if [ $# -lt 3 ]; then
-    echo "usage: rails_log_since <project_dir> <duration> [log_name] <destination>" >&2
-    echo "  e.g. rails_log_since ~/www/bldup-3000 '15 minutes' tmp/3000.log" >&2
-    return 1
-  fi
-  local project_dir=${1%/}
-  local duration=$2
-  local destination=${!#}
-  local log_name=development.log
-  [ $# -ge 4 ] && log_name=$3
-  local log_file=$project_dir/log/$log_name
-  [ -f "$log_file" ] || { echo "rails_log_since: no log at $log_file" >&2; return 1; }
-  local since
-  since=$(date -d "$duration ago" '+%Y-%m-%d %H:%M:%S') || return 1
-
-  awk -v since="$since" 'started || substr($0,1,19) >= since { started = 1; print }' "$log_file" \
-    | sed 's/\x1b\[[0-9;]*m//g' > "$destination"
 }
 
 set_work_passwd() {
