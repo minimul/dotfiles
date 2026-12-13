@@ -212,7 +212,9 @@ http-mount() {
 }
 
 dkgitui() {
-  docker build -t gitui:master "$HOME/oss/gitui" || return 1
+  if ! docker image inspect gitui:master >/dev/null 2>&1; then
+    docker build -t gitui:master "$HOME/oss/gitui" || return 1
+  fi
 
   local ssh_args=()
   if [[ -n "$SSH_AUTH_SOCK" ]]; then
@@ -226,4 +228,5 @@ dkgitui() {
     "${ssh_args[@]}" \
     gitui:master "$@"
 }
+
 # WHEN MAKING CHANGES DO NOT FORGET TO SOURCE THIS FILE OR ~/.bash_profile BEFORE RUNNING
