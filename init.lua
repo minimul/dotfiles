@@ -1,4 +1,14 @@
 -- 1. Maintain your legacy Vim settings
+local parser_dir = "/usr/lib/x86_64-linux-gnu/nvim/parser/"
+local parsers = { "c", "diff", "lua", "markdown", "markdown_inline", "query", "vim", "vimdoc" }
+
+for _, lang in ipairs(parsers) do
+  local path = parser_dir .. lang .. ".so"
+  if vim.fn.filereadable(path) == 1 then
+    vim.treesitter.language.add(lang, { path = path })
+  end
+end
+
 vim.opt.runtimepath:prepend("~/.vim")
 vim.opt.runtimepath:append("~/.vim/after")
 vim.opt.packpath = vim.opt.runtimepath:get()
