@@ -210,4 +210,20 @@ http-mount() {
   echo "$url"
   mise exec -- ruby -run -e httpd "$(dirname "$1")" -p 8765
 }
+
+dkgitui() {
+  docker build -t gitui:master "$HOME/oss/gitui" || return 1
+
+  local ssh_args=()
+  if [[ -n "$SSH_AUTH_SOCK" ]]; then
+    ssh_args=(-v "$SSH_AUTH_SOCK:/ssh-agent" -e SSH_AUTH_SOCK=/ssh-agent)
+  fi
+
+  docker run --rm -it \
+    -v "$(pwd):/repo" \
+    -v "$HOME/.ssh:/root/.ssh:ro" \
+    -v "$HOME/.gitconfig:/root/.gitconfig:ro" \
+    "${ssh_args[@]}" \
+    gitui:master "$@"
+}
 # WHEN MAKING CHANGES DO NOT FORGET TO SOURCE THIS FILE OR ~/.bash_profile BEFORE RUNNING
