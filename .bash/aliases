@@ -86,3 +86,4 @@ alias gh-list-branches="gh api --paginate 'repos/{owner}/{repo}/branches' --jq '
 alias fcv="fc -e 'vim -c \"set paste\" -c \"autocmd BufWritePre <buffer> keeppatterns %s/^[ \t]\+//e\"'"
 alias fetch-logs=".claude/skills/log-analysis/scripts/fetch_production_log.sh"
 alias start-ssh-agent='eval "$(ssh-agent -s)"'
+alias dkcha="docker run --rm -it chawan:local"
