@@ -229,4 +229,8 @@ dkgitui() {
     gitui:master "$@"
 }
 
+obsd() {
+  local dir
+  dir=$(fd --type d . ~/Documents/minimul | fzf) && printf '%s' "$dir" | pbcopy
+}
 # WHEN MAKING CHANGES DO NOT FORGET TO SOURCE THIS FILE OR ~/.bash_profile BEFORE RUNNING
