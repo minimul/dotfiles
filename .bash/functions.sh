@@ -233,4 +233,36 @@ obsd() {
   local dir
   dir=$(fd --type d . ~/Documents/minimul | fzf) && printf '%s' "$dir" | pbcopy
 }
+
+obsf() {
+  local match file sq="'"
+  local preview_cmd='
+    file="$1"; q="$2"
+    out=$(CLICOLOR_FORCE=1 glow -s dark -w "${FZF_PREVIEW_COLUMNS:-80}" "$file")
+    if [[ -n "$q" ]]; then
+      args=()
+      for w in $q; do args+=(-e "$w"); done
+      printf "%s\n" "$out" | rg --passthru -i -F --color=always \
+        --colors "match:bg:yellow" --colors "match:fg:black" --colors "match:style:bold" \
+        "${args[@]}"
+    else
+      printf "%s\n" "$out"
+    fi
+  '
+
+  match=$(
+    rg --line-number --no-heading --color=always "" ~/Documents/minimul -g '*.md' \
+      | OBSF_PREVIEW="$preview_cmd" fzf --ansi --delimiter : \
+          --bind 'ctrl-d:preview-half-page-down,ctrl-u:preview-half-page-up' \
+          --preview 'bash -c "$OBSF_PREVIEW" _ {1} {q}' \
+          --preview-window 'up,60%,border-bottom'
+  ) || return
+
+  file="${match%%:*}"
+  if [[ "$file" == *" "* || "$file" == *"$sq"* ]]; then
+    printf "%s%s%s" "$sq" "${file//$sq/$sq\\$sq$sq}" "$sq" | pbcopy
+  else
+    printf '%s' "$file" | pbcopy
+  fi
+}
 # WHEN MAKING CHANGES DO NOT FORGET TO SOURCE THIS FILE OR ~/.bash_profile BEFORE RUNNING
