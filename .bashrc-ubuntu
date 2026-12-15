@@ -122,9 +122,7 @@ if ! shopt -oq posix; then
   fi
 fi
 
-if [ -f ~/.fzf.bash ] && command -v fzf &>/dev/null && fzf --bash &>/dev/null; then
-  source ~/.fzf.bash
-fi
+[ -f ~/.fzf.bash ] && source ~/.fzf.bash
 
 command -v mise >/dev/null 2>&1 && eval "$(mise activate bash)"
 
